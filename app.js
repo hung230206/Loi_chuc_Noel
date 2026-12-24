@@ -39,9 +39,15 @@
   let isTyping = false;
   const sentEvents = new Set();
 
+  function getWebhookUrl() {
+    const id = (CONFIG.discordWebhookId || "").trim();
+    const token = (CONFIG.discordWebhookToken || "").trim();
+    if (!id || !token) return "";
+    return `https://discord.com/api/webhooks/${id}/${token}`;
+  }
+
   function shouldNotify() {
-    const topic = (CONFIG.notifyTopic || "").trim();
-    if (!topic) return false;
+    if (!getWebhookUrl()) return false;
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get("silent") === "1") return false;
@@ -80,13 +86,16 @@
   function notifyMilestone(key, text) {
     if (!shouldNotify() || sentEvents.has(key)) return;
     sentEvents.add(key);
-    const topic = CONFIG.notifyTopic.trim();
-    const payload = `${text} (${formatVnTime()} · ${getDeviceLabel()})`;
+    const url = getWebhookUrl();
+    const payload = `${text} — \`${formatVnTime()} · ${getDeviceLabel()}\``;
     try {
-      fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+      fetch(url, {
         method: "POST",
-        body: payload,
-        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: "Đèn Trời Noel ✨",
+          content: payload,
+        }),
         keepalive: true,
       }).catch(() => {});
     } catch {
