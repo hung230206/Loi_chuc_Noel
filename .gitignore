@@ -1,0 +1,7 @@
+# Local backups & unused exploration assets
+_backup_v5/
+versions/
+assets/*
+!assets/cat-pray.png
+.DS_Store
+Thumbs.db

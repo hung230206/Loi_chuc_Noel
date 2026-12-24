@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050c1b" />
+  <title>Một chút câu từ gửi bạn</title>
+  <meta name="description" content="Chạm lên bầu trời đêm để thả 15 chiếc đèn lồng nhỏ và mở phong bì thư nhé ✨" />
+  <meta property="og:title" content="Một chút câu từ gửi bạn" />
+  <meta property="og:description" content="Chạm lên bầu trời đêm để thả 15 chiếc đèn lồng nhỏ và mở phong bì thư nhé ✨" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css?v=12" />
+</head>
+<body data-phase="sky">
+  <!-- Canvas toàn màn hình: Cực quang uốn lượn, sao băng, rừng thông tuyết & đèn lồng bay -->
+  <canvas id="auroraCanvas" class="aurora-canvas"></canvas>
+
+  <!-- Tiêu đề thơ phía trên trời đêm -->
+  <header class="sky-header">
+    <h1 class="sky-title" id="topTitle">Một chút câu từ gửi bạn</h1>
+    <p class="sky-hint" id="skyHint">Chạm lên bầu trời để thả đủ 15 chiếc đèn lồng nhé ✨</p>
+  </header>
+
+  <!-- Phong bì thư phát sáng: CHỈ HIỆN RA SAU KHI THẢ ĐỦ 15 ĐÈN LỒNG -->
+  <div class="envelope-stage" id="envelopeStage" hidden>
+    <button
+      type="button"
+      class="envelope-btn"
+      id="openEnvelopeBtn"
+      aria-label="Mở phong bì thư gửi Thu Thảo"
+    >
+      <span class="env-aura" aria-hidden="true"></span>
+      <span class="env-body" aria-hidden="true">
+        <span class="env-flap"></span>
+        <span class="env-fold-left"></span>
+        <span class="env-fold-right"></span>
+        <span class="env-seal">★</span>
+      </span>
+      <span class="env-label">Chạm để mở phong bì thư ✨</span>
+    </button>
+  </div>
+
+  <!-- Khung thư kính trong suốt & chữ stroke vàng phát sáng ấm áp -->
+  <section class="letter-overlay" id="letterOverlay" role="dialog" aria-modal="true" aria-label="Bức thư gửi Thu Thảo" hidden>
+    <article class="letter-card" id="letterCard">
+      <h2 class="letter-title" id="letterTitle">Chào Thu Thảo,</h2>
+      <div class="letter-content" id="letterContent" aria-live="polite"></div>
+      <div class="letter-sticker-wrap" id="letterStickerWrap">
+        <img class="letter-sticker" id="letterSticker" src="assets/cat-pray.png" alt="Mèo chắp tay cầu bình an" />
+      </div>
+      <button type="button" class="letter-close-btn" id="letterCloseBtn">Đóng</button>
+    </article>
+  </section>
+
+  <!-- Nút Play Music kính mờ góc dưới trái -->
+  <button type="button" class="music-pill" id="musicPillBtn" aria-pressed="false">
+    <span class="music-dot" aria-hidden="true">♫</span>
+    <span id="musicPillLabel">Play Music</span>
+  </button>
+
+  <!-- Bộ đếm tiến độ 0/15 đèn lồng góc dưới phải -->
+  <div class="lantern-counter" id="lanternCounter" aria-live="polite">🏮 0 / 15 đèn</div>
+
+  <script src="config.js?v=13"></script>
+  <script src="audio.js?v=11"></script>
+  <script src="app.js?v=11"></script>
+</body>
+</html>
