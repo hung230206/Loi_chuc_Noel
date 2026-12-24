@@ -37,6 +37,62 @@
   let typeTimer = null;
   let closeTimer = null;
   let isTyping = false;
+  const sentEvents = new Set();
+
+  function shouldNotify() {
+    const topic = (CONFIG.notifyTopic || "").trim();
+    if (!topic) return false;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("silent") === "1") return false;
+      const host = window.location.hostname;
+      const isLocal = host === "localhost" || host === "127.0.0.1" || host === "";
+      if (isLocal && params.get("notify") !== "1") return false;
+    } catch {
+      return false;
+    }
+    const ua = navigator.userAgent || "";
+    if (/bot|crawler|spider|facebookexternalhit|preview|headless/i.test(ua)) return false;
+    return true;
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "iPhone/iOS";
+    if (/Android/i.test(ua)) return "Android";
+    return "Máy tính";
+  }
+
+  function formatVnTime() {
+    try {
+      return new Date().toLocaleTimeString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+    } catch {
+      return new Date().toLocaleTimeString();
+    }
+  }
+
+  function notifyMilestone(key, text) {
+    if (!shouldNotify() || sentEvents.has(key)) return;
+    sentEvents.add(key);
+    const topic = CONFIG.notifyTopic.trim();
+    const payload = `${text} (${formatVnTime()} · ${getDeviceLabel()})`;
+    try {
+      fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+        method: "POST",
+        body: payload,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // ignore silently
+    }
+  }
 
   // Metrics
   let vw = window.innerWidth;
@@ -191,6 +247,10 @@
 
     spawnWarmSparks(x, clampedY, 16);
 
+    if (releasedCount === 1) {
+      notifyMilestone("first_tap", "🏮 Đã bắt đầu chạm thả chiếc đèn lồng đầu tiên!");
+    }
+
     if (!envelopeUnlocked) {
       const shown = Math.min(releasedCount, REQUIRED);
       lanternCounter.textContent = `🏮 ${shown} / ${REQUIRED} đèn`;
@@ -211,6 +271,7 @@
         spawnShootingStar();
         spawnWarmSparks(vw * 0.5, vh - 120, 42);
         envelopeStage.hidden = false;
+        notifyMilestone("unlocked", "✨ Đã thả đủ 15 chiếc đèn lồng — phong bì thư đã hiện!");
       }
     } else {
       lanternCounter.textContent = `🏮 ${releasedCount} đèn ✨`;
@@ -517,6 +578,7 @@
     letterOverlay.hidden = false;
     void letterOverlay.offsetWidth;
     letterOverlay.classList.add("is-open");
+    notifyMilestone("open_letter", "💌 Đã bấm mở phong bì đọc bức thư rồi nha!");
     startTypewriter();
   }
 
@@ -525,6 +587,7 @@
       letterStickerWrap.classList.add("is-ready");
     }
     letterCloseBtn.classList.add("is-ready");
+    notifyMilestone("letter_done", "🐱 Đã đọc hết bức thư tới chú mèo Nam mô A Di Đà Phật rồi!");
     window.setTimeout(() => {
       if (letterCard.scrollHeight > letterCard.clientHeight + 4) {
         letterCard.scrollTop = letterCard.scrollHeight;
@@ -628,6 +691,19 @@
     initScene();
     bindEvents();
     requestAnimationFrame(render);
+
+    const sendVisit = () => {
+      if (document.visibilityState === "visible") {
+        notifyMilestone("visit", "👀 Vừa có người mở link thiệp Noel!");
+      }
+    };
+    window.setTimeout(() => {
+      if (document.visibilityState === "visible") {
+        sendVisit();
+      } else {
+        document.addEventListener("visibilitychange", sendVisit, { once: true });
+      }
+    }, 1200);
   }
 
   if (document.readyState === "loading") {

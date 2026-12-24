@@ -4,6 +4,7 @@
 window.NOEL_CONFIG = {
   // Để trống dùng hộp nhạc Noel tích hợp sẵn; nếu có file MP3 riêng, bỏ vào assets/ rồi điền ví dụ: "assets/nhac.mp3"
   musicUrl: "",
+  notifyTopic: "noel-card-142780ebedf1",
   topTitle: "Một chút câu từ gửi bạn",
   skyHintStart: "Chạm lên bầu trời để thả đủ 15 chiếc đèn lồng nhé ✨",
   skyHintDone: "15 chiếc đèn trời đã tỏa sáng — mở phong bì thư dành riêng cho cậu nhé 💌",
